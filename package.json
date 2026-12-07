@@ -1,0 +1,16 @@
+{
+  "name": "whalegirl-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "小督 WhaleGirl 网页版（Electron）· A-dark 深海座舱 · 只读接管原项目 SQLite",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node scripts/start.js",
+    "probe": "node scripts/start.js _probe-sqlite.js"
+  },
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "devDependencies": {
+    "electron": "^44.5.1"
+  }
+}

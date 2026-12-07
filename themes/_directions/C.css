@@ -1,0 +1,213 @@
+/* ===========================================================================
+   THEME C · 信息台（对比方向，**未落地生产**）
+   ===========================================================================
+   切法：node scripts\run-electron.js --app=. --theme=C --tab=stats
+   做法：**统计做重** —— 顶部一排指标卡（大数字 + 细标签）、图表占更大画布；
+     提醒页从"列表"改成**时间轴**（左侧一条时间轴 + 节点圆点 + 时间刻度）。
+   实现说明（为什么不改 HTML）：本轮只出方向、不落地生产，所以**纯 CSS 覆盖**，
+     用伪元素画时间轴的线/节点；HTML 一行没动。
+   牺牲：图表更大意味着**滚动变多**（一屏看不完）；时间轴让每行更宽，右对齐的操作区更挤；
+     信息密度高，安静感不如 A。
+   =========================================================================== */
+
+/* ---- 统计：顶部指标做成"一排卡" ---- */
+.stats-head, .page-head, .pomo-head { margin-bottom: 14px; }
+.period-row { margin: 10px 0 14px !important; gap: 6px !important; }
+
+.summary-row {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 12px !important;
+  margin: 0 0 14px !important;
+}
+.summary-cell {
+  position: relative;
+  background: linear-gradient(165deg, rgba(27, 46, 74, 0.85), rgba(12, 26, 46, 0.9)) !important;
+  border: 1px solid rgba(79, 168, 232, 0.24) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 0 rgba(187, 217, 247, 0.08) inset, 0 6px 18px rgba(3, 7, 14, 0.45) !important;
+  padding: 14px 16px !important;
+  text-align: left !important;
+  overflow: hidden;
+}
+/* 左侧一道强调色竖条，把"指标卡"认出来 */
+.summary-cell::before {
+  content: '' !important;
+  position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px !important;
+  border-radius: 0 3px 3px 0;
+  background: linear-gradient(180deg, var(--primary-a), var(--primary-deep)) !important;
+  opacity: 0.9;
+}
+.summary-num {
+  font-size: 32px !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.summary-label {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px !important;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  opacity: 0.5 !important;
+}
+
+/* ---- 图表：占更大画布，卡片更"实" ---- */
+.stats-cols { margin-top: 12px !important; }
+.card.chart-card {
+  background: linear-gradient(170deg, rgba(20, 38, 63, 0.92), rgba(10, 21, 37, 0.94)) !important;
+  border: 1px solid rgba(79, 168, 232, 0.2) !important;
+  border-radius: 15px !important;
+  box-shadow: 0 1px 0 rgba(187, 217, 247, 0.07) inset, 0 8px 22px rgba(3, 7, 14, 0.5) !important;
+  padding: 15px 16px 12px !important;
+  min-height: 236px !important;
+}
+.card-head { margin-bottom: 10px !important; }
+.card-title { font-size: 13.5px !important; font-weight: 600 !important; letter-spacing: 0.3px; }
+.chart-area { min-height: 186px !important; }
+.chart-area svg { overflow: visible; }
+.donut-wrap { min-height: 186px; }
+.stats-note { margin-top: 10px !important; font-size: 11.5px; opacity: 0.62; }
+
+/* ===========================================================================
+   提醒页 → 时间轴
+   结构（HTML 不动）：.list-wrap > .rem-list > .rem-row（.rem-badge / .rem-main / .rem-actions）
+     · 在 .rem-list 左侧画一条**时间轴竖线**
+     · 每行的 .rem-badge 变成**轴上的节点**（圆点 + 刻度文字）
+   =========================================================================== */
+.list-wrap { position: relative; margin-top: 8px; }
+.rem-list {
+  position: relative;
+  display: flex; flex-direction: column;
+  gap: 0 !important;
+  padding: 4px 4px 4px 96px !important;   /* 为左侧轴留出空间 */
+}
+/* 时间轴竖线 */
+.rem-list::before {
+  content: '' !important;
+  position: absolute; left: 72px; top: 10px; bottom: 10px; width: 2px !important;
+  background: linear-gradient(180deg,
+    rgba(79, 168, 232, 0.05),
+    rgba(79, 168, 232, 0.42) 12%,
+    rgba(79, 168, 232, 0.42) 88%,
+    rgba(79, 168, 232, 0.05)) !important;
+  border-radius: 2px;
+}
+/* 时间轴表头 */
+.rem-list::after {
+  content: '今天的时间轴' !important;
+  position: absolute; left: 4px; top: -2px;
+  font-size: 10.5px; letter-spacing: 1.4px;
+  color: rgba(143, 169, 198, 0.75);
+  text-transform: uppercase;
+}
+
+/* 每一行：网格定列 + **显式区域映射**。
+   ⚠️ 两个坑都踩过：
+     ① 基线 `.rem-row` 没有 position（默认 static），于是绝对定位的 `.rem-badge`
+        会去认 `.rem-list` 当包含块 → **十行的时间节点全叠在同一个位置**（"时间轴塌了"）。
+     ② 只给 `grid-template-columns` 不够：行里有 4 个子项（main/chip/msg/actions），
+        自动放置会把 `.rem-msg` 塞进 1fr 那一列、撑高行高，看起来"文字叠在一起"。
+        所以要**显式区域映射**，把 chip 排除在布局外。 */
+.rem-row {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  grid-template-areas:
+    "main actions"
+    "msg  msg" !important;
+  align-items: center !important;
+  column-gap: 12px !important;
+  row-gap: 2px !important;
+  background: none !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  padding: 10px 8px 10px 12px !important;
+  min-height: 56px;
+  transition: background 0.14s ease !important;
+}
+.rem-row:hover { background: rgba(79, 168, 232, 0.07) !important; }
+.rem-row.disabled { opacity: 0.42 !important; }
+/* 区域归属 */
+.rem-main { grid-area: main !important; }
+.rem-msg { grid-area: msg !important; }
+.rem-actions { grid-area: actions !important; }
+/* "默认/自定义"标签在时间轴里是噪音，先隐掉（它不属于任何区域，
+   不隐的话自动放置会占掉一个网格位） */
+.rem-row > .chip { display: none !important; }
+
+/* 时间节点：圆点画在轴上，时间文字放在轴左侧 */
+.rem-badge {
+  position: absolute !important;
+  left: -48px !important;              /* 落到轴上 */
+  top: 50% !important;
+  transform: translateY(-50%);
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  color: var(--text-sub) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.4px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  display: block !important;
+  place-items: unset !important;
+  /* ⚠️ 基线给了 overflow:hidden，会把我要画的**轴上圆点**裁掉 */
+  overflow: visible !important;
+}
+/* 节点圆点 */
+.rem-badge::before {
+  content: '' !important;
+  position: absolute !important;
+  right: -19px !important;             /* 正好压在竖线（72px）上 */
+  top: 50% !important;
+  transform: translate(50%, -50%);
+  width: 9px !important; height: 9px !important;
+  border-radius: 50% !important;
+  background: var(--primary-a) !important;
+  border: 2px solid var(--win-top) !important;
+  box-shadow: 0 0 0 3px rgba(79, 168, 232, 0.18) !important;
+  display: block !important;
+}
+/* 已停用的沿用灰色节点，语义与"已过/未到"区分开 */
+.rem-row.disabled .rem-badge::before {
+  background: var(--toggle-off) !important;
+  box-shadow: none !important;
+}
+/* 内容列：标题与副标题合成一条更紧的信息带 */
+.rem-main { min-width: 0; }
+.rem-title { font-size: 14px !important; font-weight: 600 !important; }
+.rem-sub { font-size: 11.5px !important; opacity: 0.55 !important; margin-top: 3px !important; }
+.rem-msg {
+  font-size: 11.5px !important;
+  opacity: 0.5 !important;
+  margin-top: 3px !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 46ch;
+}
+.rem-actions { gap: 6px !important; }
+.rem-actions .btn { height: 30px !important; padding: 0 12px !important; font-size: 12px !important; }
+
+/* 列表脚注（滚动提示）做成一条淡线说明 */
+.list-foot { margin-top: 8px !important; font-size: 11px; opacity: 0.5; }
+
+/* ---- 侧栏导航：数字前置，像"控制台分区" ---- */
+.nav-item { padding: 9px 12px !important; border-radius: 9px !important; }
+.nav-item.active {
+  background: rgba(79, 168, 232, 0.16) !important;
+  box-shadow: inset 3px 0 0 var(--primary-a) !important;
+  border-radius: 4px 9px 9px 4px !important;
+}
+
+/* ---- 番茄钟：左右两栏更"台面化" ---- */
+.pomo-body { gap: 14px !important; }
+.pomo-left .card { min-height: 232px !important; }

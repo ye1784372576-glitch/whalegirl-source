@@ -1,0 +1,159 @@
+/* ===========================================================================
+   THEME A · 极简留白（对比方向，**未落地生产**）
+   ===========================================================================
+   切法：node scripts\run-electron.js --app=. --theme=A --tab=reminders
+   做法：**不改任何颜色 token**，只动版式/间距/层级/信息密度：
+     · 去掉大部分边框与"面板感"（卡片不再是卡片，只是区块）
+     · 用**留白 + 字号层级**分区；分隔用间距而不是线
+     · 列表更密更安静：行更高但文字更克制，右侧操作淡化到悬停才明显
+     · 强调色使用更克制（大面积不用主色，只在真正需要引导处用）
+   牺牲：一屏能看的提醒条数变少（行更高）；图表区留白多，数据密度低。
+   =========================================================================== */
+
+/* ---- 全局呼吸感 ---- */
+.app { --a-pad: 26px; }
+.content { padding: var(--a-pad) 30px 22px; }
+.page-head, .stats-head, .pomo-head { margin-bottom: 20px; }
+.page-title { font-size: 21px; letter-spacing: 0.2px; font-weight: 600; }
+
+/* 去掉分区的"框"：卡片 → 纯区块 */
+.card,
+.chart-card,
+.dbdiag,
+.dberr-card {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.card::before { display: none !important; }
+.card-head { margin-bottom: 14px; }
+.card-title { font-size: 14px; font-weight: 600; letter-spacing: 0.3px; }
+.card-sub { opacity: 0.62; }
+
+/* 区块之间用**距离**分隔，不用线 */
+.stats-cols { margin-top: 26px !important; }
+.summary-row { margin: 22px 0 6px !important; }
+
+/* ---- 提醒列表：去掉"框"，用一条极淡的分隔线 + 更大留白 ---- */
+.list-wrap { margin-top: 4px; }
+.rem-list { padding: 0 !important; }
+.rem-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  height: auto !important;
+  min-height: 56px !important;          /* 行更高 → 一屏更少，这是本方向的代价 */
+  background: none !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(143, 169, 198, 0.10) !important;
+  border-radius: 0 !important;
+  padding: 0 6px !important;
+  margin-bottom: 0 !important;
+  transition: background 0.14s ease !important;
+}
+.rem-row:last-child { border-bottom: none !important; }
+.rem-row:hover { background: rgba(255, 255, 255, 0.035) !important; }
+.rem-row.disabled { opacity: 0.42 !important; background: none !important; }
+
+/* 时间：弱化成"小标签"，不再是醒目的徽章 */
+.rem-badge {
+  flex: 0 0 auto !important;
+  width: 54px !important;
+  height: auto !important;
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-muted) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  display: block !important;
+  text-align: left;
+  overflow: visible !important;
+}
+.rem-badge::before { display: none !important; }
+.rem-main { flex: 1 1 auto !important; min-width: 0 !important; }
+.rem-title { font-size: 14px !important; font-weight: 500 !important; }
+.rem-sub { font-size: 11.5px !important; opacity: 0.5 !important; margin-top: 3px !important; font-family: inherit !important; letter-spacing: 0 !important; }
+
+/* 说明行：默认藏起来，悬停才出现 —— 让列表安静 */
+.rem-msg { display: none !important; }
+.rem-row:hover .rem-msg { display: block !important; font-size: 11.5px !important; opacity: 0.6 !important; flex: 0 1 22ch !important; }
+/* 默认/自定义这个"标签"在极简方向里是噪音，先隐掉 */
+.rem-row > .chip { display: none !important; }
+
+/* 操作按钮：平时淡到几乎看不见 */
+.rem-actions { flex: 0 0 auto !important; opacity: 0 !important; transition: opacity 0.14s ease !important; }
+.rem-row:hover .rem-actions { opacity: 0.75 !important; }
+.rem-actions .btn { background: none !important; border-color: transparent !important; }
+
+/* ---- 周期条：去掉"胶囊"感，做成安静的文字切换 ---- */
+.period-row { gap: 2px !important; margin: 0 0 20px !important; }
+.period-chip {
+  background: none !important;
+  border: none !important;
+  border-radius: 8px !important;
+  color: var(--text-muted) !important;
+  padding: 7px 12px !important;
+  font-weight: 500 !important;
+}
+.period-chip.active {
+  background: rgba(79, 168, 232, 0.10) !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+}
+.period-chip.empty { opacity: 0.45 !important; }
+
+/* ---- 指标：把"格子"变成安静的排版 ----
+   ⚠️ 那道"横条"是**容器** `.summary-row` 的 background/border/padding 画的，
+      光改 `.summary-cell` 看不出来（我第一版就只改了 cell，横条还在）。 */
+.summary-row {
+  background: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 22px 0 6px !important;
+  gap: 40px !important;
+  display: flex !important;
+  justify-content: flex-start !important;
+}
+.summary-cell {
+  background: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  text-align: left !important;
+  flex: 0 0 auto !important;
+}
+/* 极简方向不要格与格之间的竖分隔线 */
+.summary-cell + .summary-cell::before { display: none !important; }
+.summary-num { font-size: 30px !important; font-weight: 600 !important; line-height: 1.1 !important; }
+.summary-label { font-size: 11.5px !important; opacity: 0.55 !important; letter-spacing: 0.6px; margin-top: 4px !important; }
+
+/* ---- 侧栏：更空、更安静 ---- */
+.sidebar { border-right: 1px solid rgba(46, 82, 134, 0.35) !important; }
+.nav { gap: 2px !important; }
+.nav-item {
+  background: none !important;
+  border: none !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+  color: var(--text-muted) !important;
+  font-weight: 500 !important;
+}
+.nav-item.active {
+  background: rgba(79, 168, 232, 0.10) !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+}
+.nav-item.active::before { display: none !important; }
+
+/* ---- 标题栏：去掉装饰性条纹，只留标识 ---- */
+.titlebar .tb-decor { opacity: 0.25 !important; }
+.brand-sub { opacity: 0.55 !important; }
+
+/* ---- 动效：只保留最短的反馈，不加花活 ---- */
+.btn, .tbtn, .nav-item, .period-chip, .rem-row { transition-duration: 0.12s !important; }

@@ -1,0 +1,34 @@
+# ── 依赖 ──
+node_modules/
+
+# ── Electron 打包产物（electron.exe + dll 约 250MB，可重新打包生成）──
+/app/electron/
+
+# ── 探测夹具、证据、截图、临时 ──
+/_probe-*/
+/_evidence/
+/_tmp/
+/_tmp_*.css
+/HKCU/
+/shots/
+/.dsh-meow/
+
+# ── 运行时数据与日志 ──
+*.log
+*.sqlite
+*.db
+*.db-wal
+*.db-shm
+# 发布目录里运行期写出的标记/日志，不该进仓库（跑起来会重新生成）
+/app/src/_evidence/
+# 自检/截图实例的 Electron 用户目录（run-electron.js 自动创建）
+/app/src/_probe-userdata/
+/_probe-userdata/
+/app/
+/_audit-*/
+/_backup-*/
+/_gate*/
+/_handoff/
+/_rev/
+*.sqlite-*
+.env*

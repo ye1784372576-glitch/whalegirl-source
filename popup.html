@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'" />
+  <title>小督 · 提醒</title>
+  <link rel="stylesheet" href="renderer/popup.css" />
+</head>
+<body>
+  <!-- 452×640 的提醒卡片（A-dark）。文案全部由 popup.js 从 URL 查询参数填入，
+       这样 main 侧只需要 loadFile + query，不用 IPC 传数据。 -->
+  <div class="card" id="card">
+    <div class="figure">
+      <img src="assets/chibi-belly.png" alt="" />
+    </div>
+
+    <div class="greeting" id="greeting"></div>
+    <div class="message" id="message"></div>
+    <div class="hint" id="hint"></div>
+
+    <div class="spacer"></div>
+
+    <div class="status" id="status"></div>
+
+    <div class="actions">
+      <button class="btn primary" id="btn-open">开始计时并关闭</button>
+      <button class="btn" id="btn-later">稍后</button>
+    </div>
+    <div class="footer" id="footer"></div>
+  </div>
+
+  <script src="renderer/popup.js"></script>
+</body>
+</html>

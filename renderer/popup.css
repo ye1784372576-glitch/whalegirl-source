@@ -1,0 +1,171 @@
+/* 提醒弹窗样式 —— A-dark 深海座舱，尺寸对应 452×640 设计单位。
+   配色 token 与主窗一致（windown/卡片/文字四档），只在主窗 styles.css 之外独立一份，
+   免得把主窗那套 942×620 的布局规则带进来。 */
+
+:root {
+  --card-top: #1B2E4A;
+  --card-bottom: #0C1A2E;
+  --card: #14263F;
+  --line: #24405F;
+  --sidebar-line: #2E5286;
+  --primary-a: #4FA8E8;
+  --primary-b: #2E7FBE;
+  --primary-hi: #3E93D0;
+  --primary-deep: #1B5C93;
+  --on-accent: #FFFFFF;
+  --text-main: #E6F1FB;
+  --text-sub: #A9C4DF;
+  --text-muted: #8FA9C6;
+  --btn-gray: #1A2A42;
+  --soft-hi: #1E3450;
+  --gold: #E3C177;
+  --radius-card: 16px;
+}
+
+:root[data-theme="light"] {
+  --card-top: #FFFFFF;
+  --card-bottom: #F2F7FC;
+  --card: #FFFFFF;
+  --line: #DCE6F0;
+  --sidebar-line: #C3D4E4;
+  --primary-a: #2E8ED3;
+  --primary-b: #1F7BC0;
+  --primary-hi: #15629C;
+  --primary-deep: #114E7D;
+  --on-accent: #FFFFFF;
+  --text-main: #132A3D;
+  --text-sub: #33506B;
+  --text-muted: #5B7791;
+  --btn-gray: #F5F8FC;
+  --soft-hi: #E7EEF6;
+  --gold: #96690A;
+}
+
+:root[data-theme="light"] .card {
+  box-shadow: 0 14px 36px rgba(31, 71, 108, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: 'Microsoft YaHei UI', 'Microsoft YaHei', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: var(--text-main);
+  user-select: none;
+  cursor: default;
+}
+
+/* 452×640：外层留 16px 给投影，卡片本体 420×608 */
+.card {
+  position: absolute;
+  inset: 16px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(to bottom, var(--card-top), var(--card-bottom));
+  border: 1px solid var(--sidebar-line);
+  box-shadow: 0 16px 40px rgba(4, 7, 14, 0.62);
+  padding: 22px 22px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.22s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.figure {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.figure img { width: 132px; height: 132px; object-fit: contain; }
+
+.greeting {
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--gold);
+  line-height: 1.5;
+}
+.message {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: var(--text-main);
+}
+.hint {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.85;
+  color: var(--text-muted);
+  border-left: 2px solid var(--line);
+  padding-left: 10px;
+}
+
+.spacer { flex: 1 1 auto; min-height: 10px; }
+
+/* 倒计时 / 反馈文案：点下去要**立刻看得见**（用户反馈"没有倒计时"） */
+.status {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--gold);
+  letter-spacing: 0.3px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.status.visible { opacity: 1; }
+
+.btn:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.btn:disabled:hover { background: var(--btn-gray); color: var(--text-sub); }
+.btn.primary:disabled:hover { background: linear-gradient(to bottom, var(--primary-a), var(--primary-b)); color: var(--on-accent); }
+
+.actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
+.btn {
+  height: 44px;
+  border-radius: 11px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--btn-gray);
+  color: var(--text-sub);
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+}
+.btn:hover { background: var(--soft-hi); color: var(--text-main); }
+.btn:active { transform: translateY(1px) scale(0.99); }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(79, 168, 232, 0.85), 0 0 0 4px rgba(79, 168, 232, 0.22); }
+.btn.primary {
+  background: linear-gradient(to bottom, var(--primary-a), var(--primary-b));
+  border-color: var(--primary-hi);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.btn.primary:hover { background: var(--primary-hi); }
+.btn.primary:active { background: var(--primary-deep); }
+
+.footer {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--text-muted);
+  text-align: center;
+}

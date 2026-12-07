@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>小督</title>
+  <link rel="stylesheet" href="renderer/styles.css" />
+</head>
+<body>
+  <!-- 时间轴「已过/未到」判定：双环境模块，必须在 app.js 之前 -->
+  <script src="reminder-when.js"></script>
+  <!-- 免打扰状态：同样双环境模块，早于 app.js -->
+  <script src="quiet.js"></script>
+  <!-- 待办输入的快速语法（明天/下周三/!!/@分类）——双环境模块，早于 app.js -->
+  <script src="todo-parse.js"></script>
+
+  <div class="app" id="app">
+
+    <!-- ============================ 标题栏 ============================ -->
+    <header class="titlebar" id="titlebar">
+      <div class="brand">
+        <span class="brand-avatar"><img src="assets/chibi-belly.png" alt="" /></span>
+        <span class="brand-name">小督</span>
+        <span class="brand-sub">WhaleGirl</span>
+      </div>
+
+      <button class="status-pill" id="status-pill" type="button"
+              title="下一次提醒 / 当前的专注状态">
+        <span class="pill-dot" id="pill-dot"></span>
+        <span id="pill-text">正在读取…</span>
+      </button>
+
+      <div class="tb-actions">
+        <div class="theme-switch" id="theme-switch" role="group" aria-label="外观主题">
+          <button class="theme-opt" type="button" data-theme-opt="dark" aria-pressed="true"
+                  title="深海夜色主题（Ctrl+Shift+T）">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20.2 14.5A8.2 8.2 0 0 1 9.5 3.8a8.5 8.5 0 1 0 10.7 10.7z"
+                    stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>深色</span>
+          </button>
+          <button class="theme-opt" type="button" data-theme-opt="light" aria-pressed="false"
+                  title="晨海浅色主题（Ctrl+Shift+T）">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
+                    stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span>浅色</span>
+          </button>
+        </div>
+
+        <div class="quiet-wrap">
+          <button class="tb-btn" id="btn-quiet" type="button"
+                  title="免打扰：静音一段时间内不弹窗（提醒照常记录）"
+                  aria-haspopup="menu" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M10 20a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <div class="quiet-menu" id="quiet-menu" role="menu" hidden>
+            <div class="quiet-title">免打扰</div>
+            <div class="quiet-sub" id="quiet-sub">静音期间不弹窗，提醒照常判定</div>
+            <button class="quiet-item" type="button" data-quiet="hour" role="menuitem">静音 1 小时</button>
+            <button class="quiet-item" type="button" data-quiet="tonight" role="menuitem">静音到今晚 23:59</button>
+            <button class="quiet-item cancel" type="button" data-quiet="cancel" role="menuitem">取消静音</button>
+          </div>
+        </div>
+
+        <!-- 全屏：同一颗按钮进出两用；无边框窗口下它是常驻可见的出口之一 -->
+        <button class="tb-btn" id="btn-fullscreen" type="button" title="全屏（F11）" aria-label="进入或退出全屏">
+          <svg class="ico-fs-enter" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"
+                  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="ico-fs-exit" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+            <path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20"
+                  stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button class="tb-btn win-btn" id="btn-min" type="button" title="最小化" aria-label="最小化">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button class="tb-btn win-btn close" id="btn-close" type="button" title="关闭" aria-label="关闭">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <!-- ============================ 导航轨 ============================ -->
+      <nav class="rail" id="nav" role="tablist" aria-label="主导航"></nav>
+
+      <!-- ============================ 内容 ============================ -->
+      <main class="main" id="main">
+        <div class="page-scroll" id="page-scroll">
+          <div id="diag-host" class="diag-host"></div>
+          <div id="content" class="page" role="tabpanel"></div>
+        </div>
+      </main>
+    </div>
+
+    <div id="toast-host" class="toast-host" aria-live="polite"></div>
+  </div>
+
+  <script src="renderer/core.js"></script>
+  <script src="renderer/pages/focus.js"></script>
+  <script src="renderer/pages/reminders.js"></script>
+  <script src="renderer/pages/stats.js"></script>
+  <script src="renderer/pages/screen.js"></script>
+  <script src="renderer/pages/about.js"></script>
+  <script src="renderer/pages/todos.js"></script>
+  <script src="renderer/app.js"></script>
+</body>
+</html>
